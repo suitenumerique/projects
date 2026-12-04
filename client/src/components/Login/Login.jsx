@@ -9,7 +9,6 @@ import {
   HomeGutter,
   Footer,
 } from '@gouvfr-lasuite/ui-kit';
-import { Button } from '@gouvfr-lasuite/cunningham-react';
 import { useTranslation } from 'react-i18next';
 
 import Feedback from '../Feedback';
@@ -152,13 +151,7 @@ const Login = React.memo(({ theme, onAuthenticateUsingOidc }) => {
             mainButton={
               <div className="c__hero__buttons">
                 <div>
-                  {theme.proconnect ? (
-                    <ProConnectButton onClick={onAuthenticateUsingOidc} />
-                  ) : (
-                    <Button color="brand" onClick={onAuthenticateUsingOidc}>
-                      {t('action.logIn')}
-                    </Button>
-                  )}
+                  <ProConnectButton onClick={onAuthenticateUsingOidc} />
                 </div>
               </div>
             }

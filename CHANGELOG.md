@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Make the gov branding and ProConnect sign-in button opt-in via `THEME`
+- Make the gov branding opt-in via `THEME`
 - Drop the French State footer links from the default theme
 
 ### Security

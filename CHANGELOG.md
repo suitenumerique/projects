@@ -7,12 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-<<<<<<< HEAD
 ### Changed
 
 - Make the gov branding opt-in via `THEME`
 - Drop the French State footer links from the default theme
-=======
+
 ## [1.4.0] - 2026-11-26
 
 ### Added
@@ -51,7 +50,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Email notification settings redesigned
 - Board rename and delete restricted to owners
 - UI kit upgraded to 0.28.1 and Cunningham React to 4.4.0
->>>>>>> origin/main
 
 ### Security
 

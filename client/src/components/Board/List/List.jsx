@@ -22,6 +22,7 @@ function List({
   color,
   cardIds,
   canEdit,
+  canDelete,
   onUpdate,
   onDelete,
   onSort,
@@ -148,6 +149,7 @@ function List({
             onNameEdit={handleNameEdit}
             onCardAdd={handleCardAdd}
             onDelete={onDelete}
+            canDelete={canDelete}
             onSort={onSort}
             color={color}
             onColorEdit={handleColorEdit}
@@ -197,6 +199,7 @@ List.propTypes = {
   color: PropTypes.string.isRequired,
   cardIds: PropTypes.array.isRequired, // eslint-disable-line react/forbid-prop-types
   canEdit: PropTypes.bool.isRequired,
+  canDelete: PropTypes.bool.isRequired,
   onUpdate: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
   onSort: PropTypes.func.isRequired,

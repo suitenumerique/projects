@@ -20,7 +20,7 @@ const StepTypes = {
 };
 
 const ActionsStep = React.memo(
-  ({ onNameEdit, onCardAdd, onSort, onDelete, onClose, onColorEdit, color }) => {
+  ({ onNameEdit, onCardAdd, onSort, onDelete, onClose, onColorEdit, color, canDelete }) => {
     const [t] = useTranslation();
     const [step, openStep, handleBack] = useSteps();
 
@@ -122,12 +122,16 @@ const ActionsStep = React.memo(
               context: 'title',
             })}
           </MenuItem>
-          <HorizontalSeparator withPadding={false} />
-          <MenuItem icon="delete" onClick={handleDeleteClick}>
-            {t('action.deleteList', {
-              context: 'title',
-            })}
-          </MenuItem>
+          {canDelete && (
+            <>
+              <HorizontalSeparator withPadding={false} />
+              <MenuItem icon="delete" onClick={handleDeleteClick}>
+                {t('action.deleteList', {
+                  context: 'title',
+                })}
+              </MenuItem>
+            </>
+          )}
         </Menu>
       </div>
     );
@@ -142,10 +146,12 @@ ActionsStep.propTypes = {
   onClose: PropTypes.func.isRequired,
   onColorEdit: PropTypes.func.isRequired,
   color: PropTypes.string,
+  canDelete: PropTypes.bool,
 };
 
 ActionsStep.defaultProps = {
   color: undefined,
+  canDelete: false,
 };
 
 export default ActionsStep;

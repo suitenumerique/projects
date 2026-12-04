@@ -29,6 +29,7 @@
   background: transparent;
   min-height: 40px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 
   :global(.markdown-body) {
     margin: 0;

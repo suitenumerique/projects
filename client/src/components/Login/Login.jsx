@@ -9,6 +9,7 @@ import {
   HomeGutter,
   Footer,
 } from '@gouvfr-lasuite/ui-kit';
+import { Button } from '@gouvfr-lasuite/cunningham-react';
 import { useTranslation } from 'react-i18next';
 
 import Feedback from '../Feedback';
@@ -81,6 +82,9 @@ const Login = React.memo(({ theme, onAuthenticateUsingOidc }) => {
   const { colorScheme } = useTheme();
 
   const isGovDeployment = THEME_PREFIX === 'dsfr';
+  // Government themes (dsfr/dinum, anct) keep the ProConnect branding; the
+  // default theme uses a neutral SSO login button instead.
+  const isGovTheme = THEME_PREFIX === 'dsfr' || THEME_PREFIX === 'anct';
 
   const localeTheme = useMemo(() => {
     const languageWithoutRegion = i18n.language.split(/[-_]/)[0];
@@ -112,8 +116,13 @@ const Login = React.memo(({ theme, onAuthenticateUsingOidc }) => {
         icon={
           <>
             <Link to={Paths.ROOT} className={styles.logoLink}>
-              {/* TODO: gov logo should be switchable as for Projects application logo with THEME environement variable, but for now it can be replaced with pixel in the public folder if needed (theme base not being "dsfr" or "anct" will hide it in the meantime) */}
-              <img src="/logo-gouv.svg" alt="" className={styles.logoGouv} />
+              {/* French State block-marque. Opt-in through the THEME blob
+                  (``govBranding``) rather than compiled in: only a deployment
+                  actually entitled to the mark should ship it, and the switch
+                  has to work at runtime on a single image. */}
+              {theme.govBranding && (
+                <img src="/logo-gouv.svg" alt="" className={styles.logoGouv} />
+              )}
               <div className={styles.logoWrapper}>
                 {localeTheme.header?.logo ? (
                   <img
@@ -146,7 +155,13 @@ const Login = React.memo(({ theme, onAuthenticateUsingOidc }) => {
             mainButton={
               <div className="c__hero__buttons">
                 <div>
-                  <ProConnectButton onClick={onAuthenticateUsingOidc} />
+                  {isGovTheme ? (
+                    <ProConnectButton onClick={onAuthenticateUsingOidc} />
+                  ) : (
+                    <Button color="brand" size="medium" onClick={onAuthenticateUsingOidc}>
+                      {t('action.logInWithSSO')}
+                    </Button>
+                  )}
                 </div>
               </div>
             }

@@ -36,6 +36,7 @@ const HeaderThemeSchema = z.object({
   default: LocaleThemeHeaderSchema,
   fr: LocaleThemeHeaderSchema.optional(),
   en: LocaleThemeHeaderSchema.optional(),
+  nl: LocaleThemeHeaderSchema.optional(),
 });
 
 const LocaleThemeFooterSchema = z.object({
@@ -78,6 +79,10 @@ const FaviconThemeSchema = z.object({
 const ThemeSchema = z.object({
   favicon: FaviconThemeSchema.optional(),
   disableDarkMode: z.boolean().optional(),
+  // Renders the French State block-marque next to the app logo. It carries
+  // State identity marks, so it stays off unless the deployment is actually
+  // entitled to it.
+  govBranding: z.boolean().optional(),
   // Overrides Cunningham CSS custom properties (e.g. "--c--globals--colors--brand-500"),
   // see client/src/assets/styles/cunningham-tokens.css for the full list of names.
   colors: z.record(z.string(), z.string()).optional(),

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Make the gov branding opt-in via `THEME`
+- Drop the French State footer links from the default theme
+
 ## [1.4.0] - 2026-11-26
 
 ### Added

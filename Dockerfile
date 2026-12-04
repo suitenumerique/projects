@@ -27,10 +27,13 @@ FROM node:${NODE_VERSION}-alpine
 # Apply the latest Alpine security patches (libssl3/libcrypto3, musl, zlib, ...)
 # and drop the bundled npm CLI: the runtime only ever runs `node`, so removing
 # npm eliminates its vulnerable internals (pacote, sigstore, glob, tar, ...).
-# The zlib floor (CVE-2026-4738) fails the build instead of shipping an old
-# zlib, and changing this line invalidates any cached `apk upgrade` layer.
+# The version floors (zlib: CVE-2026-4738; OpenSSL: CVE-2026-84786,
+# CVE-2026-121482 and others; busybox: CVE-2026-140044) fail the build instead
+# of shipping an old package, and changing this line invalidates any cached
+# `apk upgrade` layer.
 RUN apk upgrade --no-cache \
-  && apk add bash 'zlib>=1.4-r0' --no-cache \
+  && apk add bash 'zlib>=1.4-r0' 'libssl3>=3.5.10-r0' 'libcrypto3>=3.5.10-r0' \
+    'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' --no-cache \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 USER node

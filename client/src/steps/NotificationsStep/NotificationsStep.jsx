@@ -65,7 +65,11 @@ const NotificationsStep = React.memo(({ items, onMarkAsRead, onClose }) => {
       case ActivityTypes.COMMENT_CARD:
         return (
           <Trans
-            i18nKey="common.userLeftNewCommentToCard"
+            i18nKey={
+              activity.isMention
+                ? 'common.userMentionedYouInCard'
+                : 'common.userLeftNewCommentToCard'
+            }
             values={{
               user: activity.user.name,
               card: card.name,
@@ -79,6 +83,19 @@ const NotificationsStep = React.memo(({ items, onMarkAsRead, onClose }) => {
         return (
           <Trans
             i18nKey="common.userChangedDueDateOfCard"
+            values={{
+              user: activity.user.name,
+              card: card.name,
+            }}
+          >
+            <strong />
+            <strong />
+          </Trans>
+        );
+      case ActivityTypes.UPDATE_DESCRIPTION:
+        return (
+          <Trans
+            i18nKey="common.userUpdatedDescriptionOfCard"
             values={{
               user: activity.user.name,
               card: card.name,
@@ -133,14 +150,18 @@ const NotificationsStep = React.memo(({ items, onMarkAsRead, onClose }) => {
                       />
                       <div className={styles.itemContent}>
                         <span>{renderItemContent(item)}</span>
-                        {item.createdAt && (
-                          <span className={styles.itemDate}>
-                            {formatDistanceToNow(new Date(item.createdAt), {
-                              addSuffix: true,
-                              locale: i18n.dateFns.getLocale(),
-                            })}
-                          </span>
-                        )}
+                        <span className={styles.itemDate}>
+                          {[
+                            [item.project?.name, item.board?.name].filter(Boolean).join(' - '),
+                            item.createdAt &&
+                              formatDistanceToNow(new Date(item.createdAt), {
+                                addSuffix: true,
+                                locale: i18n.dateFns.getLocale(),
+                              }),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </span>
                       </div>
                     </Link>
                   ) : (

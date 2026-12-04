@@ -1,11 +1,13 @@
 import React, { useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useTranslation } from 'react-i18next';
-import { Input, Select, Switch } from '@gouvfr-lasuite/cunningham-react';
+import { Input, Select } from '@gouvfr-lasuite/cunningham-react';
 import { HorizontalSeparator } from '@gouvfr-lasuite/ui-kit';
 
 import { useTheme } from '../../../hooks/use-theme';
+import { resolveLanguage } from '../../../i18n';
 import locales from '../../../locales';
+import NotificationsSection from '../NotificationsSection';
 
 import styles from './AccountPane.module.scss';
 
@@ -17,6 +19,10 @@ const AccountPane = React.memo(
     organization,
     language,
     subscribeToOwnCards,
+    notifyMentionsByEmail,
+    notifyAssignmentsByEmail,
+    notifySubscribedCardsByEmail,
+    fieldUpdateStatuses,
     defaultLanguage,
     supportedLanguages,
     onUpdate,
@@ -25,15 +31,13 @@ const AccountPane = React.memo(
     const [t] = useTranslation();
     const { theme, setTheme, disableDarkMode } = useTheme();
 
-    const filteredLocales = supportedLanguages
-      ? locales.filter((locale) => supportedLanguages.includes(locale.language))
-      : locales;
+    const enabledLanguages = supportedLanguages
+      ? supportedLanguages.map(resolveLanguage)
+      : undefined;
 
-    const handleSubscribeToOwnCardsChange = useCallback(() => {
-      onUpdate({
-        subscribeToOwnCards: !subscribeToOwnCards,
-      });
-    }, [subscribeToOwnCards, onUpdate]);
+    const filteredLocales = enabledLanguages
+      ? locales.filter((locale) => enabledLanguages.includes(locale.language))
+      : locales;
 
     const handleLanguageChange = useCallback(
       (localeValue) => {
@@ -61,13 +65,18 @@ const AccountPane = React.memo(
           )}
         </div>
         <HorizontalSeparator />
-        <Switch
-          label={t('common.subscribeToMyOwnCardsByDefault')}
-          checked={subscribeToOwnCards}
-          onChange={handleSubscribeToOwnCardsChange}
+        <NotificationsSection
+          email={email}
+          subscribeToOwnCards={subscribeToOwnCards}
+          notifyMentionsByEmail={notifyMentionsByEmail}
+          notifyAssignmentsByEmail={notifyAssignmentsByEmail}
+          notifySubscribedCardsByEmail={notifySubscribedCardsByEmail}
+          fieldUpdateStatuses={fieldUpdateStatuses}
+          onUpdate={onUpdate}
         />
         <HorizontalSeparator />
-        <div className={styles.preferences}>
+        <section className={styles.preferences}>
+          <h3 className={styles.sectionTitle}>{t('common.preferences')}</h3>
           {!disableDarkMode && (
             <Select
               label={t('common.theme')}
@@ -107,14 +116,14 @@ const AccountPane = React.memo(
                 label: locale.name,
               })),
             ]}
-            defaultValue={language || defaultLanguage || 'auto'}
+            defaultValue={resolveLanguage(language || defaultLanguage) || 'auto'}
             clearable={false}
             onChange={(event) => {
               handleLanguageChange(event.target.value);
             }}
             fullWidth
           />
-        </div>
+        </section>
       </div>
     );
   },
@@ -127,6 +136,10 @@ AccountPane.propTypes = {
   organization: PropTypes.string,
   language: PropTypes.string,
   subscribeToOwnCards: PropTypes.bool.isRequired,
+  notifyMentionsByEmail: PropTypes.bool.isRequired,
+  notifyAssignmentsByEmail: PropTypes.bool.isRequired,
+  notifySubscribedCardsByEmail: PropTypes.bool.isRequired,
+  fieldUpdateStatuses: PropTypes.objectOf(PropTypes.string).isRequired,
   defaultLanguage: PropTypes.string,
   supportedLanguages: PropTypes.arrayOf(PropTypes.string),
   onUpdate: PropTypes.func.isRequired,

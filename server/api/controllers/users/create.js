@@ -56,6 +56,15 @@ module.exports = {
     subscribeToOwnCards: {
       type: 'boolean',
     },
+    notifyMentionsByEmail: {
+      type: 'boolean',
+    },
+    notifyAssignmentsByEmail: {
+      type: 'boolean',
+    },
+    notifySubscribedCardsByEmail: {
+      type: 'boolean',
+    },
   },
 
   exits: {
@@ -86,6 +95,9 @@ module.exports = {
       'organization',
       'language',
       'subscribeToOwnCards',
+      'notifyMentionsByEmail',
+      'notifyAssignmentsByEmail',
+      'notifySubscribedCardsByEmail',
     ]);
 
     const user = await sails.helpers.users.createOne

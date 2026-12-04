@@ -42,6 +42,15 @@ module.exports = {
     subscribeToOwnCards: {
       type: 'boolean',
     },
+    notifyMentionsByEmail: {
+      type: 'boolean',
+    },
+    notifyAssignmentsByEmail: {
+      type: 'boolean',
+    },
+    notifySubscribedCardsByEmail: {
+      type: 'boolean',
+    },
   },
 
   exits: {
@@ -86,6 +95,9 @@ module.exports = {
         'phone',
         'language',
         'subscribeToOwnCards',
+        'notifyMentionsByEmail',
+        'notifyAssignmentsByEmail',
+        'notifySubscribedCardsByEmail',
         // // Since forcing OIDC we want to avoid the possibility of stealing identity
         // 'name',
         // 'organization',

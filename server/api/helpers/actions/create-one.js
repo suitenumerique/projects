@@ -47,13 +47,15 @@ module.exports = {
       userId: values.user.id,
     }).fetch();
 
+    // The author's client adds its own comments, but not other actions (such as
+    // assignments, shown in the card thread): only spare it comments.
     sails.sockets.broadcast(
       `board:${values.card.boardId}`,
       'actionCreate',
       {
         item: action,
       },
-      inputs.request,
+      action.type === Action.Types.COMMENT_CARD ? inputs.request : undefined,
     );
 
     sails.helpers.utils.sendWebhooks.with({
@@ -90,8 +92,20 @@ module.exports = {
         action.userId,
       );
 
+      let mentionedUserIds = [];
+      if (action.type === Action.Types.COMMENT_CARD) {
+        mentionedUserIds = await sails.helpers.comments.getMentionedUserIds.with({
+          text: action.data.text,
+          boardId: inputs.board.id,
+          exceptUserIds: [action.userId],
+        });
+      }
+
+      // A mentioned subscriber gets a single notification
+      const notifiableUserIds = _.union(subscriptionUserIds, mentionedUserIds);
+
       await Promise.all(
-        subscriptionUserIds.map(async (userId) =>
+        notifiableUserIds.map(async (userId) =>
           sails.helpers.notifications.createOne.with({
             values: {
               userId,
@@ -102,6 +116,7 @@ module.exports = {
             list: inputs.list,
             card: values.card,
             actorUser: values.user,
+            isCardSubscriber: subscriptionUserIds.includes(userId),
           }),
         ),
       );

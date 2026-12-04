@@ -6,8 +6,19 @@ import entryActions from '../entry-actions';
 import UserSettingsModal from '../components/UserSettingsModal';
 
 const mapStateToProps = (state) => {
-  const { email, name, avatarUrl, phone, organization, language, subscribeToOwnCards } =
-    selectors.selectCurrentUser(state);
+  const {
+    email,
+    name,
+    avatarUrl,
+    phone,
+    organization,
+    language,
+    subscribeToOwnCards,
+    notifyMentionsByEmail,
+    notifyAssignmentsByEmail,
+    notifySubscribedCardsByEmail,
+    fieldUpdateStatuses,
+  } = selectors.selectCurrentUser(state);
 
   const { defaultLanguage, supportedLanguages } = selectors.selectConfig(state);
 
@@ -19,6 +30,10 @@ const mapStateToProps = (state) => {
     organization,
     language,
     subscribeToOwnCards,
+    notifyMentionsByEmail,
+    notifyAssignmentsByEmail,
+    notifySubscribedCardsByEmail,
+    fieldUpdateStatuses,
     defaultLanguage,
     supportedLanguages,
   };

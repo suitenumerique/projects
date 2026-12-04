@@ -1,0 +1,91 @@
+:global(#app) {
+  .wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin: 20px 0;
+  }
+
+  // Type scale: section title (1rem, 600, as in the API tokens pane) > group
+  // title (0.875rem, 600) > setting title (0.875rem, regular) > description.
+  .title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+  }
+
+  .intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+
+    // Keep the bell on the first line of text.
+    > :first-child {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+  }
+
+  // Title and description on the left, switch on the right.
+  .setting {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .settingTitle {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .settingDescription {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+  }
+
+  // Email switches, separated from the subscription setting and from each other.
+  .emailGroup {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.5rem;
+    border-top: 1px solid
+      var(--c--contextuals--border--semantic--neutral--tertiary);
+
+    .setting {
+      padding: 0.875rem 0;
+    }
+
+    .setting + .setting {
+      border-top: 1px solid
+        var(--c--contextuals--border--semantic--neutral--tertiary);
+    }
+  }
+
+  .groupHeader {
+    margin-bottom: 0.25rem;
+  }
+
+  .groupTitle {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+  }
+
+  .groupSubtitle {
+    display: block;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    color: var(--c--contextuals--content--semantic--neutral--secondary);
+  }
+}

@@ -20,12 +20,16 @@ const makeMapStateToProps = () => {
       (currentUserMembership.role === BoardMembershipRoles.EDITOR ||
         currentUserMembership.role === BoardMembershipRoles.OWNER);
 
+    const isCurrentUserOwner =
+      !!currentUserMembership && currentUserMembership.role === BoardMembershipRoles.OWNER;
+
     return {
       name,
       color,
       isPersisted,
       cardIds,
       canEdit: isCurrentUserEditor,
+      canDelete: isCurrentUserOwner,
     };
   };
 };

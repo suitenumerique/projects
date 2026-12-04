@@ -44,9 +44,7 @@ module.exports = {
       throw Errors.LIST_NOT_FOUND; // Forbidden
     }
 
-    if (
-      ![BoardMembership.Roles.EDITOR, BoardMembership.Roles.OWNER].includes(boardMembership.role)
-    ) {
+    if (boardMembership.role !== BoardMembership.Roles.OWNER) {
       throw Errors.NOT_ENOUGH_RIGHTS;
     }
 

@@ -23,6 +23,8 @@ const EmailReasons = {
   SUBSCRIPTION: 'vous suivez cette carte',
 };
 
+const COMMENT_MAX_LENGTH = 2000;
+
 const strong = (text) => `<strong>${_.escape(text)}</strong>`;
 
 // The notification center always gets every notification, but emails follow the
@@ -62,7 +64,9 @@ const buildAndSendEmail = async (
       } else if (isSubscriptionEmail) {
         subject = `${actorUser.name} a commenté « ${card.name} »`;
         heading = 'Nouveau commentaire';
-        body = `<p>${actorName} a commenté ${quotedCardName} dans le tableau ${boardName}.</p>`;
+        body =
+          `<p>${actorName} a commenté ${quotedCardName} dans le tableau ${boardName} :</p>` +
+          `<p>« ${sails.helpers.comments.formatText(action.data.text, COMMENT_MAX_LENGTH)} »</p>`;
         reason = EmailReasons.SUBSCRIPTION;
       } else {
         return;

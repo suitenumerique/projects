@@ -1,5 +1,6 @@
 // Mentions are stored in comment text as `@[Display name](userId)`.
-const MENTION_TOKEN_REGEX = /@\[[^\]\n]+\]\((\d+)\)/g;
+// The name is bounded to keep matching linear on texts such as `@[@[@[…`.
+const MENTION_TOKEN_REGEX = /@\[[^\]\n]{1,200}\]\((\d+)\)/g;
 
 module.exports = {
   inputs: {

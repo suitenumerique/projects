@@ -244,6 +244,25 @@ describe('card activity emails', () => {
     });
   });
 
+  describe('HTML in the card name', () => {
+    it('is escaped in the email title and preview text, not in the subject', async () => {
+      await Card.updateOne({ id: CARD_ID }).set({ name: '</title><b>Card</b>' });
+
+      await updateCard({ listId: TO_LIST_ID, position: 65535 });
+      await settleEmails(1);
+
+      const { subject, html } = emailTo(SUBSCRIBER_ID);
+      const escapedSubject = `User ${ACTOR_ID} a déplacé « &lt;/title&gt;&lt;b&gt;Card&lt;/b&gt; »`;
+
+      expect(subject).to.equal(`User ${ACTOR_ID} a déplacé « </title><b>Card</b> »`);
+      expect(html).to.include(`<title>${escapedSubject}</title>`);
+      expect(html.match(/<div style="display:none;[^>]*>([^<]*)<\/div>/)[1]).to.equal(
+        escapedSubject,
+      );
+      expect(html).to.not.include('<b>Card</b>');
+    });
+  });
+
   describe('assigning a card', () => {
     const assign = (userId) => request('POST', `/api/cards/${CARD_ID}/memberships`, { userId });
 

@@ -92,8 +92,8 @@ module.exports = {
       const subject = `Nouveau tableau partagé : ${values.board.name}`;
       const boardUrl = `${process.env.BASE_URL}/boards/${values.board.id}`;
       const body =
-        `<p><strong>${inputs.actorUser.name} (${inputs.actorUser.email})</strong> vous a partagé le tableau suivant : ` +
-        `<strong>${values.board.name}</strong>.</p>`;
+        `<p><strong>${_.escape(`${inputs.actorUser.name} (${inputs.actorUser.email})`)}</strong> vous a partagé le tableau suivant : ` +
+        `<strong>${_.escape(values.board.name)}</strong>.</p>`;
 
       const html = sails.helpers.utils.buildEmailHtml.with({
         subject,

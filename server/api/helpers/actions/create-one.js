@@ -33,6 +33,10 @@ module.exports = {
       type: 'ref',
       required: true,
     },
+    // Returns what changed as HTML, for the emails. Only called if one is sent.
+    buildDiffHtml: {
+      type: 'ref',
+    },
     request: {
       type: 'ref',
     },
@@ -117,6 +121,7 @@ module.exports = {
             card: values.card,
             actorUser: values.user,
             isCardSubscriber: subscriptionUserIds.includes(userId),
+            buildDiffHtml: inputs.buildDiffHtml,
           }),
         ),
       );

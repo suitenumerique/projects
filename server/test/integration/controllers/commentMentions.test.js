@@ -268,7 +268,7 @@ describe('comment mentions', () => {
       });
     });
 
-    it('sends a mention email quoting the escaped comment, and a plain one to subscribers', async () => {
+    it('sends a mention email quoting the escaped comment, and another email to subscribers', async () => {
       await createComment(`Look <b>here</b> ${mention(MEMBER_ID)}\nthanks`);
 
       await waitForEmails(2);
@@ -282,6 +282,73 @@ describe('comment mentions', () => {
       expect(mentionEmail.html).to.not.include(`(${MEMBER_ID})`);
 
       expect(emailTo(SUBSCRIBER_ID).subject).to.equal(`User ${AUTHOR_ID} a commenté « Card »`);
+    });
+
+    it('shows the escaped comment to subscribers', async () => {
+      await createComment(`Look <b>here</b> ${mention(MEMBER_ID)}\nthanks`);
+
+      await waitForEmails(2);
+
+      const { html } = emailTo(SUBSCRIBER_ID);
+      expect(html).to.match(/a commenté [^\n]*<strong>Mention Board<\/strong>\s:/);
+      expect(html).to.include(`Look &lt;b&gt;here&lt;/b&gt; @User ${MEMBER_ID}<br>thanks`);
+      expect(html).to.not.include('<b>here</b>');
+      expect(html).to.not.include(`(${MEMBER_ID})`);
+    });
+
+    it('keeps a comment of 2,000 characters whole for subscribers', async () => {
+      await createComment('a'.repeat(2000));
+
+      await waitForEmails(1);
+
+      expect(emailTo(SUBSCRIBER_ID).html).to.include('a'.repeat(2000));
+      expect(emailTo(SUBSCRIBER_ID).html).to.not.include('…');
+    });
+
+    it('cuts a longer comment for subscribers, before escaping it', async () => {
+      await createComment('&'.repeat(2001));
+
+      await waitForEmails(1);
+
+      const { html } = emailTo(SUBSCRIBER_ID);
+      expect(html).to.include(`${'&amp;'.repeat(2000)}…`);
+      expect(html).to.not.include('&amp;'.repeat(2001));
+    });
+
+    it('leaves no piece of a mention token where the comment is cut', async () => {
+      const token = mention(MEMBER_ID);
+
+      // Put the limit after the first character of the token, in its name, between
+      // name and id, in the id, and before its last character.
+      const offsets = [1, 5, token.indexOf(']') + 1, token.indexOf('(') + 3, token.length - 1];
+
+      // eslint-disable-next-line no-restricted-syntax
+      for (const offset of offsets) {
+        const start = 'a'.repeat(2000 - offset);
+        sentEmails = [];
+
+        // eslint-disable-next-line no-await-in-loop
+        await createComment(`${start}${token}${'b'.repeat(100)}`);
+        // eslint-disable-next-line no-await-in-loop
+        await waitForEmails(2);
+
+        const { html } = emailTo(SUBSCRIBER_ID);
+        expect(html, `offset ${offset}`).to.include(start).and.include('…');
+        expect(html, `offset ${offset}`).to.not.include('@[');
+        expect(html, `offset ${offset}`).to.not.include('](');
+        expect(html, `offset ${offset}`).to.not.include(`(${MEMBER_ID}`);
+        expect(html, `offset ${offset}`).to.not.include('b'.repeat(100));
+      }
+    });
+
+    it('never cuts the comment in a mention email', async () => {
+      await createComment(`${'a'.repeat(2500)} ${mention(MEMBER_ID)}`);
+
+      await waitForEmails(2);
+
+      expect(emailTo(MEMBER_ID).html).to.include(`${'a'.repeat(2500)} @User ${MEMBER_ID}`);
+      expect(emailTo(MEMBER_ID).html).to.not.include('…');
+      expect(emailTo(SUBSCRIBER_ID).html).to.not.include('a'.repeat(2001));
     });
 
     it('explains in the footer why each email was sent, with a link to the settings', async () => {
@@ -366,6 +433,15 @@ describe('comments helpers', () => {
       expect(sails.helpers.comments.parseMentionedUserIds(null)).to.deep.equal([]);
       expect(sails.helpers.comments.parseMentionedUserIds('')).to.deep.equal([]);
     });
+  });
+
+  it('handle a text full of unfinished mentions quickly', () => {
+    const text = '@['.repeat(50000);
+    const startedAt = Date.now();
+
+    expect(sails.helpers.comments.parseMentionedUserIds(text)).to.deep.equal([]);
+    expect(sails.helpers.comments.formatText(text)).to.equal(text);
+    expect(Date.now() - startedAt).to.be.below(2000);
   });
 
   describe('formatText', () => {

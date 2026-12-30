@@ -29,6 +29,8 @@ module.exports = {
 
   fn(inputs) {
     const baseUrl = process.env.BASE_URL || '';
+    // Subjects are plain text, and may contain names chosen by users.
+    const subject = _.escape(inputs.subject);
     const buttonLabel = inputs.buttonLabel || `Ouvrir ${sails.config.custom.serviceName}`;
 
     const logoUrl = `${baseUrl}/logo-projets.png`;
@@ -60,7 +62,7 @@ module.exports = {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${inputs.subject}</title>
+  <title>${subject}</title>
   <style>
     @media only screen and (max-width: 620px) {
       .email-outer { padding: 16px 0 !important; }
@@ -70,7 +72,7 @@ module.exports = {
 </head>
 <body style="margin:0;padding:0;background-color:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Oxygen,Ubuntu,sans-serif;">
   <!-- Preview text -->
-  <div style="display:none;max-height:0;overflow:hidden;">${inputs.subject}</div>
+  <div style="display:none;max-height:0;overflow:hidden;">${subject}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f3f4f6;">
     <tr>
       <td align="center" class="email-outer" style="padding:32px 16px;">

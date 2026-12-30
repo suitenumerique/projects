@@ -323,6 +323,14 @@ module.exports = {
             type: Action.Types.UPDATE_DESCRIPTION,
             data: {},
           },
+          // Not stored in the action, which is broadcast and kept: the previous
+          // description may contain text removed on purpose.
+          buildDiffHtml: _.once(() =>
+            sails.helpers.utils.buildTextDiffHtml(
+              inputs.record.description || '',
+              values.description || '',
+            ),
+          ),
           request: inputs.request,
         });
       }

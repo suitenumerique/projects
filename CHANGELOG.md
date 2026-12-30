@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Notification emails show what changed: comment text, description diff, due date and description excerpt on assignment
 - Make the gov branding opt-in via `THEME`
 - Drop the French State footer links from the default theme
 - List deletion restricted to board owners

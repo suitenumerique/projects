@@ -24,8 +24,37 @@ const EmailReasons = {
 };
 
 const COMMENT_MAX_LENGTH = 2000;
+const DESCRIPTION_EXCERPT_MAX_LENGTH = 500;
 
 const strong = (text) => `<strong>${_.escape(text)}</strong>`;
+
+const formatDueDate = (dueDate) =>
+  new Date(dueDate).toLocaleDateString('fr-FR', { dateStyle: 'long', timeZone: 'Europe/Paris' });
+
+// Details are a bonus: the email still goes out without them if they fail.
+const buildDetailsHtml = (build) => {
+  try {
+    return build() || '';
+  } catch (error) {
+    sails.log.error(`Error building email details: ${error}`);
+    return '';
+  }
+};
+
+const buildAssignmentDetailsHtml = (card) => {
+  let html = '';
+  if (card.dueDate) {
+    html += `<p>Échéance : ${strong(formatDueDate(card.dueDate))}</p>`;
+  }
+  if (card.description) {
+    html += `<p>${sails.helpers.comments.formatText(
+      card.description,
+      DESCRIPTION_EXCERPT_MAX_LENGTH,
+    )}</p>`;
+  }
+
+  return html;
+};
 
 // The notification center always gets every notification, but emails follow the
 // user's preferences: mentions, assignments, and activity on subscribed cards
@@ -37,6 +66,7 @@ const buildAndSendEmail = async (
   actorUser,
   notifiableUser,
   isCardSubscriber,
+  buildDiffHtml,
 ) => {
   let subject;
   let heading;
@@ -81,7 +111,9 @@ const buildAndSendEmail = async (
 
       subject = `${actorUser.name} vous a assigné « ${card.name} »`;
       heading = 'Nouvelle carte assignée';
-      body = `<p>${actorName} vous a assigné ${quotedCardName} dans le tableau ${boardName}.</p>`;
+      body =
+        `<p>${actorName} vous a assigné ${quotedCardName} dans le tableau ${boardName}.</p>` +
+        `${buildDetailsHtml(() => buildAssignmentDetailsHtml(card))}`;
       reason = EmailReasons.ASSIGNMENT;
       break;
     case Action.Types.MOVE_CARD:
@@ -97,16 +129,21 @@ const buildAndSendEmail = async (
         `dans le tableau ${boardName}.</p>`;
       reason = EmailReasons.SUBSCRIPTION;
       break;
-    case Action.Types.UPDATE_DESCRIPTION:
+    case Action.Types.UPDATE_DESCRIPTION: {
       if (!isSubscriptionEmail) {
         return;
       }
 
+      const diffHtml = buildDiffHtml && buildDetailsHtml(buildDiffHtml);
+
       subject = `${actorUser.name} a modifié la description de « ${card.name} »`;
       heading = 'Description modifiée';
-      body = `<p>${actorName} a modifié la description de ${quotedCardName} dans le tableau ${boardName}.</p>`;
+      body =
+        `<p>${actorName} a modifié la description de ${quotedCardName} dans le tableau ${boardName}` +
+        `${diffHtml ? ` :</p><p>${diffHtml}</p>` : '.</p>'}`;
       reason = EmailReasons.SUBSCRIPTION;
       break;
+    }
     default:
       return;
   }
@@ -160,6 +197,10 @@ module.exports = {
       type: 'boolean',
       defaultsTo: false,
     },
+    // See `actions.createOne`.
+    buildDiffHtml: {
+      type: 'ref',
+    },
   },
 
   async fn(inputs) {
@@ -194,6 +235,7 @@ module.exports = {
         inputs.actorUser,
         notifiableUser,
         inputs.isCardSubscriber,
+        inputs.buildDiffHtml,
       );
     }
 
